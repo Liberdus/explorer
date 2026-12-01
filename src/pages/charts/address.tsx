@@ -14,7 +14,7 @@ const DailyNewAddressesPage: NextPage = () => {
           content="View the total distinct numbers of address on the Liberdus blockchain and the increase in the number of address daily"
         />
       </Head>
-      <DailyNewAddressChart />
+      <DailyNewAddressChart mode="total" />
     </>
   )
 }

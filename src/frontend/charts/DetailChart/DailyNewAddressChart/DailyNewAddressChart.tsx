@@ -11,8 +11,15 @@ import {
 } from '../../../utils/transformChartData'
 import { breadcrumbsList } from '../../../types/routes'
 
-export const DailyNewAddressChart: React.FC = () => {
+export type AddressChartMode = 'daily' | 'total'
+
+interface DailyNewAddressChartProps {
+  mode?: AddressChartMode
+}
+
+export const DailyNewAddressChart: React.FC<DailyNewAddressChartProps> = ({ mode = 'total' }) => {
   const height = 600
+  const isCumulative = mode === 'total'
 
   const breadcrumbs = [breadcrumbsList.chart]
 
@@ -28,6 +35,7 @@ export const DailyNewAddressChart: React.FC = () => {
     highLight: { highest, lowest },
   } = convertDailyAccountStatsToSeriesData(dailyAccountStats, accountResponseType, {
     newAddress: true,
+    cumulative: isCumulative,
   })
 
   // Tooltip formatter for new addresses
@@ -38,17 +46,18 @@ export const DailyNewAddressChart: React.FC = () => {
   ): string => {
     const xDate = new Date(timestamp)
     const xDateString = Highcharts.dateFormat('%A, %B %e, %Y', xDate.getTime())
-    const cumulativeTotal = point.y || 0
+    const value = point.y || 0
     const pointData = (point.point as DataPoint).newAddressChartData as NewAddressChartData
     const dailyIncrease = pointData?.dailyIncrease || 0
 
-    return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
+    if (isCumulative) {
+      return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
       <div style="font-weight: 600; margin-bottom: 8px; color: #333;">
         ${xDateString}
       </div>
       <div style="margin-bottom: 4px;">
         <span style="color: #666;">Total Distinct Addresses:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
-          cumulativeTotal,
+          value,
           0
         )}</span>
       </div>
@@ -59,22 +68,45 @@ export const DailyNewAddressChart: React.FC = () => {
         )}</span>
       </div>
     </div>`
+    }
+
+    return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
+      <div style="font-weight: 600; margin-bottom: 8px; color: #333;">
+        ${xDateString}
+      </div>
+      <div>
+        <span style="color: #666;">New Addresses:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
+          value,
+          0
+        )}</span>
+      </div>
+    </div>`
   }
+
+  const pageTitle = isCumulative ? 'Liberdus Unique Addresses Chart' : 'Daily New Addresses'
+  const chartTitle = isCumulative
+    ? 'Liberdus Unique Addresses Chart'
+    : 'Liberdus Daily New Addresses Chart'
+  const yAxisTitle = isCumulative ? 'Liberdus Cumulative Address Growth' : 'New Addresses Per Day'
+  const aboutTitle = isCumulative ? 'Liberdus Unique Addresses Chart' : 'Liberdus Daily New Addresses Chart'
+  const aboutText = isCumulative
+    ? 'The chart shows the total distinct numbers of address on the Liberdus network and the increase in the number of address daily.'
+    : 'The chart shows the number of new addresses created on the Liberdus network each day.'
 
   return (
     <div className={styles.DailyNewAddressChart}>
-      <ContentLayout title="Liberdus Unique Addresses Chart" breadcrumbItems={breadcrumbs} showBackButton>
+      <ContentLayout title={pageTitle} breadcrumbItems={breadcrumbs} showBackButton>
         <div className={styles.chartContainer}>
           <div className={styles.chartWrapper}>
             {loading ? (
               <div className={styles.loading}>Loading...</div>
             ) : (
               <DailyStatsChart
-                title="Liberdus Unique Addresses Chart"
+                title={chartTitle}
                 subTitle=""
                 height={height}
                 data={seriesData}
-                yAxisTitle="Liberdus Cumulative Address Growth"
+                yAxisTitle={yAxisTitle}
                 tooltipFormatter={tooltipFormatter}
               />
             )}
@@ -84,11 +116,8 @@ export const DailyNewAddressChart: React.FC = () => {
               <h3>About</h3>
             </div>
             <div className={styles.infoPanelContent}>
-              <h4 className={styles.sectionTitle}>Liberdus Unique Addresses Chart</h4>
-              <p>
-                The chart shows the total distinct numbers of address on the Liberdus network and the increase
-                in the number of address daily.
-              </p>
+              <h4 className={styles.sectionTitle}>{aboutTitle}</h4>
+              <p>{aboutText}</p>
               {highest && (
                 <div className={styles.highlight}>
                   <div className={styles.highlightIcon}>📍</div>
