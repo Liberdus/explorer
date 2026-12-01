@@ -49,6 +49,7 @@ export interface DailyTxsChartData {
   messageTxs: number
   stakingTxs: number
   otherTxs: number
+  dailyIncrease?: number
 }
 
 export interface AvgTxFeeChartData {
@@ -305,19 +306,28 @@ export function convertValidatorStatsToSeriesData(
 
 export function convertDailyTransactionStatsToSeriesData(
   transactionStats: DailyTransactionStats[] | number[][],
-  transactionResponseType = 'array'
+  transactionResponseType = 'array',
+  options: { cumulative?: boolean } = {}
 ): {
   seriesData: SeriesData[]
   highLight: HighLight
 } {
+  const { cumulative = false } = options
   const seriesData: SeriesData[] = [
-    { name: 'Total Txs', data: [], zIndex: 1, tooltip: 'Total transactions per day', visible: true },
+    {
+      name: cumulative ? 'Total Transactions' : 'Daily Transactions',
+      data: [],
+      zIndex: 1,
+      tooltip: cumulative ? 'Cumulative transactions over time' : 'Total transactions per day',
+      visible: true,
+    },
   ]
   if (!transactionStats || transactionStats.length === 0) {
     return { seriesData, highLight: { highest: null, lowest: null } }
   }
   let highest: HighLightPoint = { timestamp: 0, value: 0 }
   let lowest: HighLightPoint = { timestamp: 0, value: Infinity }
+  let cumulativeTotal = 0
   transactionStats.forEach((stat) => {
     let timestamp: number
     let totalTxs: number
@@ -353,15 +363,18 @@ export function convertDailyTransactionStatsToSeriesData(
       lowest = { timestamp, value: totalTxs }
     }
 
-    // Add data point for Total Txs with transaction type breakdown for tooltip
+    cumulativeTotal += totalTxs
+
+    // Add data point — cumulative growth for Total charts, daily values for 24H charts
     seriesData[0].data.push({
       x: timestamp,
-      y: totalTxs,
+      y: cumulative ? cumulativeTotal : totalTxs,
       dailyTxsChartData: {
         transferTxs,
         messageTxs,
         stakingTxs,
         otherTxs,
+        dailyIncrease: totalTxs,
       },
     })
   })
@@ -376,6 +389,8 @@ export function convertDailyAccountStatsToSeriesData(
     newAddress?: boolean
     activeAccount?: boolean
     newAccount?: boolean
+    /** When true (default for newAddress/newAccount), plot cumulative totals. When false, plot daily values. */
+    cumulative?: boolean
   }
 ): {
   seriesData: SeriesData[]
@@ -384,13 +399,14 @@ export function convertDailyAccountStatsToSeriesData(
   if (!queryType.newAddress && !queryType.activeAccount && !queryType.newAccount) {
     throw new Error('No query type selected for daily account stats')
   }
+  const cumulative = queryType.cumulative !== false
   const seriesData: SeriesData[] = [{ name: '', data: [], zIndex: 1, tooltip: '', visible: true }]
   if (queryType.newAddress) {
-    seriesData[0].name = 'New Addresses'
+    seriesData[0].name = cumulative ? 'Total Addresses' : 'New Addresses'
   } else if (queryType.activeAccount) {
     seriesData[0].name = 'Active Accounts'
   } else if (queryType.newAccount) {
-    seriesData[0].name = 'New Accounts'
+    seriesData[0].name = cumulative ? 'Total Accounts' : 'New Accounts'
   }
 
   if (!dailyAccountStats || dailyAccountStats.length === 0) {
@@ -415,7 +431,6 @@ export function convertDailyAccountStatsToSeriesData(
         newAccounts = accountStat.newAccounts || 0
       }
 
-      // Calculate cumulative total
       cumulativeTotal += newAccounts
 
       if (newAccounts > highest.value) {
@@ -425,10 +440,10 @@ export function convertDailyAccountStatsToSeriesData(
         lowest = { timestamp, value: newAccounts }
       }
 
-      // Add data point for New Addresses with cumulative total
+      // Cumulative growth for Total charts; daily values for 24H charts
       seriesData[0].data.push({
         x: timestamp,
-        y: cumulativeTotal,
+        y: cumulative ? cumulativeTotal : newAccounts,
         newAddressChartData: {
           dailyIncrease: newAccounts,
         },

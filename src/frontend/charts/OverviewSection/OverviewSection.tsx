@@ -125,13 +125,13 @@ export const OverviewSection: React.FC = () => {
       title: 'Transactions (Total)',
       value: totalUserTxs,
       // ...formatPercentage(totalUserTxsChange),
-      route: '/charts/tx',
+      route: '/charts/total-tx',
     },
     {
       title: 'New Addresses (24H)',
       value: newAccounts,
       ...formatPercentage(newAccountsChange),
-      route: '/charts/address',
+      route: '/charts/new-address',
     },
     {
       title: 'Transactions (24H)',

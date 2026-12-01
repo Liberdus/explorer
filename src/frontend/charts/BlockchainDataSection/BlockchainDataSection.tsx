@@ -67,9 +67,19 @@ export const BlockchainDataSection: React.FC = () => {
   const charts: ChartCardProps[] = [
     { title: 'Daily Transactions Chart', chartSvgName: 'ethDailyTxn', route: '/charts/tx' },
     {
+      title: 'Total Transactions Chart',
+      chartSvgName: 'ethDailyTxn',
+      route: '/charts/total-tx',
+    },
+    {
       title: 'Unique Addresses Chart',
       chartSvgName: 'uniqueAddress',
       route: '/charts/address',
+    },
+    {
+      title: 'Daily New Addresses Chart',
+      chartSvgName: 'uniqueAddress',
+      route: '/charts/new-address',
     },
     {
       title: 'Daily Accounts Chart',

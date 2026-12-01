@@ -12,8 +12,15 @@ import {
 import { breadcrumbsList } from '../../../types/routes'
 import { DailyTransactionStats } from '../../../../stats/dailyTransactionStats'
 
-export const DailyTransactionChart: React.FC = () => {
+export type TransactionChartMode = 'daily' | 'total'
+
+interface DailyTransactionChartProps {
+  mode?: TransactionChartMode
+}
+
+export const DailyTransactionChart: React.FC<DailyTransactionChartProps> = ({ mode = 'daily' }) => {
   const height = 600
+  const isCumulative = mode === 'total'
 
   const breadcrumbs = [breadcrumbsList.chart]
 
@@ -29,7 +36,8 @@ export const DailyTransactionChart: React.FC = () => {
     highLight: { highest, lowest },
   } = convertDailyTransactionStatsToSeriesData(
     transactionStats as DailyTransactionStats[],
-    transactionResponseType
+    transactionResponseType,
+    { cumulative: isCumulative }
   )
 
   // Tooltip formatter for transactions
@@ -47,6 +55,53 @@ export const DailyTransactionChart: React.FC = () => {
     const messageTxs = pointData.messageTxs || 0
     const stakingTxs = pointData.stakingTxs || 0
     const otherTxs = pointData.otherTxs || 0
+    const dailyIncrease = pointData.dailyIncrease || 0
+
+    if (isCumulative) {
+      return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
+      <div style="font-weight: 600; margin-bottom: 6px; color: #333;">
+        ${xDateString}
+      </div>
+      <div style="margin-bottom: 4px;">
+        <span style="color: #666;">Total Transactions:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
+          value,
+          0
+        )}</span>
+      </div>
+      <div style="margin-bottom: 4px;">
+        <span style="color: #666;">Daily Increase:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
+          dailyIncrease,
+          0
+        )}</span>
+      </div>
+      <div style="border-top: 1px solid #eee; padding-top: 6px; margin-top: 6px;">
+        <div style="margin-bottom: 2px;">
+          <span style="color: #666;">Transfer Txs :  </span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            transferTxs,
+            0
+          )}</span>
+        </div>
+        <div style="margin-bottom: 2px;">
+          <span style="color: #666;">Message Txs : </span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            messageTxs,
+            0
+          )}</span>
+        </div>
+        <div style="margin-bottom: 2px;">
+          <span style="color: #666;">Staking Txs : </span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            stakingTxs,
+            0
+          )}</span>
+        </div>
+        <div>
+          <span style="color: #666;">Other Txs :</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            otherTxs,
+            0
+          )}</span>
+        </div>
+      </div>
+    </div>`
+    }
 
     return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
       <div style="font-weight: 600; margin-bottom: 6px; color: #333;">
@@ -87,20 +142,32 @@ export const DailyTransactionChart: React.FC = () => {
     </div>`
   }
 
+  const pageTitle = isCumulative ? 'Total Transactions' : 'Daily Transactions'
+  const chartTitle = isCumulative
+    ? 'Liberdus Total Transactions Chart'
+    : 'Liberdus Daily Transactions Chart'
+  const chartSubTitle = isCumulative
+    ? 'Cumulative transaction growth over time'
+    : 'Historical daily transaction data with breakdown by transaction type'
+  const yAxisTitle = isCumulative ? 'Total Transactions' : 'Transactions Per Day'
+  const aboutText = isCumulative
+    ? 'The chart shows the cumulative growth of transactions on the Liberdus network over time.'
+    : 'The chart highlights the total number of transactions on the Liberdus network with daily breakdown by transaction type (transfer, message, staking, others).'
+
   return (
     <div className={styles.DailyTransactionChart}>
-      <ContentLayout title="Daily Transactions" breadcrumbItems={breadcrumbs} showBackButton>
+      <ContentLayout title={pageTitle} breadcrumbItems={breadcrumbs} showBackButton>
         <div className={styles.chartContainer}>
           <div className={styles.chartWrapper}>
             {loading ? (
               <div className={styles.loading}>Loading...</div>
             ) : (
               <DailyStatsChart
-                title="Liberdus Daily Transactions Chart"
-                subTitle="Historical daily transaction data with breakdown by transaction type"
+                title={chartTitle}
+                subTitle={chartSubTitle}
                 height={height}
                 data={seriesData}
-                yAxisTitle="Transactions Per Day"
+                yAxisTitle={yAxisTitle}
                 tooltipFormatter={tooltipFormatter}
               />
             )}
@@ -110,10 +177,7 @@ export const DailyTransactionChart: React.FC = () => {
               <h3>About</h3>
             </div>
             <div className={styles.infoPanelContent}>
-              <p>
-                The chart highlights the total number of transactions on the Liberdus network with daily
-                breakdown by transaction type (transfer, message, staking, others).
-              </p>
+              <p>{aboutText}</p>
               {highest && (
                 <div className={styles.highlight}>
                   <div className={styles.highlightIcon}>📍</div>

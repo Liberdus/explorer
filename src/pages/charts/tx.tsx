@@ -13,7 +13,7 @@ const DailyTransactionsPage: NextPage = () => {
           content="View transactions per day with historical data and breakdown by transaction type on the Liberdus Network"
         />
       </Head>
-      <DailyTransactionChart />
+      <DailyTransactionChart mode="daily" />
     </>
   )
 }
