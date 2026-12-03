@@ -7,7 +7,7 @@ const DailyNetworkStakePage: NextPage = () => {
   return (
     <>
       <Head>
-        <title>Daily Network Stake | Liberdus Explorer</title>
+        <title>Total Network Stake | Liberdus Explorer</title>
         <meta
           name="description"
           content="View the daily breakdown of staked, unstaked, and penalty amounts to arrive at the total network stake on the Liberdus Network"
