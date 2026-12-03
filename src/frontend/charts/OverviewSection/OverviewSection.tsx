@@ -244,7 +244,7 @@ export const OverviewSection: React.FC = () => {
         maximumFractionDigits: 2,
       })}`,
       ...formatPercentage(newSupplyChange),
-      route: '/charts/libsupplygrowth',
+      route: '/charts/dailylibsupply',
     },
     {
       title: 'Accounts (Total)',

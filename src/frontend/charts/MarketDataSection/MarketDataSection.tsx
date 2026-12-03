@@ -68,6 +68,7 @@ export const MarketDataSection: React.FC = () => {
     { title: 'LIB Daily Price (USD) Chart', chartSvgName: 'ethDailyPrice', route: '/charts/libprice' },
     { title: 'LIB Market Capitalization Chart', chartSvgName: 'ethMarketCap', route: '/charts/marketcap' },
     { title: 'LIB Supply Growth Chart', chartSvgName: 'ethSupplyGrowth', route: '/charts/libsupplygrowth' },
+    { title: 'Daily LIB Supply Chart', chartSvgName: 'ethSupplyGrowth', route: '/charts/dailylibsupply' },
   ]
 
   return (
