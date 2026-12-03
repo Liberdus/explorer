@@ -1,6 +1,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { useNewStats } from '../../api'
+import { config } from '../../../config'
+import { calculateNetworkUtilization } from '../../utils/transformChartData'
 import styles from './OverviewSection.module.scss'
 
 interface StatsCardProps {
@@ -159,7 +161,16 @@ export const OverviewSection: React.FC = () => {
       ...formatPercentage(avgTransactionFeeChange),
       route: '/charts/avg-txfee-usd',
     },
-    { title: 'Network Utilization (24H)', value: 0 },
+    {
+      title: 'Network Utilization (24H)',
+      value: `${calculateNetworkUtilization(
+        newUserTxs,
+        activeNodes,
+        config.numberOfShards
+      ).utilization.toFixed(4)}%`,
+      ...formatPercentage(newUserTxsChange),
+      route: '/charts/networkutilization',
+    },
     {
       title: 'Burnt Fees (24H)',
       value: `$${Math.round(newBurntFee * parseFloat(stabilityFactorStr) * 100) / 100}`,

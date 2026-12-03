@@ -16,6 +16,7 @@ export {
   DailyRequiredStakeChart,
   DailyActiveNodesChart,
   DailySARatioChart,
+  DailyNetworkUtilizationChart,
 } from './DetailChart'
 export { OverviewSection } from './OverviewSection'
 export { BlockchainDataSection } from './BlockchainDataSection'

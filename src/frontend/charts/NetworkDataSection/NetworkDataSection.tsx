@@ -57,6 +57,11 @@ export const NetworkDataSection: React.FC = () => {
       chartSvgName: 'networkPendingTxn',
       route: '/charts/saratio',
     },
+    {
+      title: 'Network Utilization Chart',
+      chartSvgName: 'networkUtilization',
+      route: '/charts/networkutilization',
+    },
   ]
 
   return (
