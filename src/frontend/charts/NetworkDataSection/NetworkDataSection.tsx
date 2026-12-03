@@ -52,6 +52,11 @@ export const NetworkDataSection: React.FC = () => {
       chartSvgName: 'networkPendingTxn',
       route: '/charts/activenodes',
     },
+    {
+      title: 'SA Ratio Chart',
+      chartSvgName: 'networkPendingTxn',
+      route: '/charts/saratio',
+    },
   ]
 
   return (
