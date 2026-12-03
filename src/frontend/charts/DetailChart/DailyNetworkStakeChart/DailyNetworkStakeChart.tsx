@@ -68,14 +68,14 @@ export const DailyNetworkStakeChart: React.FC = () => {
 
   return (
     <div className={styles.DailyNetworkStakeChart}>
-      <ContentLayout title="Daily Network Stake" breadcrumbItems={breadcrumbs} showBackButton>
+      <ContentLayout title="Total Network Stake" breadcrumbItems={breadcrumbs} showBackButton>
         <div className={styles.chartContainer}>
           <div className={styles.chartWrapper}>
             {loading ? (
               <div className={styles.loading}>Loading...</div>
             ) : (
               <DailyStatsChart
-                title="Daily Network Stake Chart"
+                title="Total Network Stake Chart"
                 subTitle="Daily breakdown of staked, unstaked, and penalty amounts to arrive at total network stake"
                 height={height}
                 data={seriesData}

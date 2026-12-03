@@ -117,7 +117,7 @@ export const BlockchainDataSection: React.FC = () => {
       route: '/charts/dailylibdistributed',
     },
     {
-      title: 'Daily Network Stake Chart',
+      title: 'Total Network Stake Chart',
       chartSvgName: 'uncleCountRewards',
       route: '/charts/networkstake',
     },
