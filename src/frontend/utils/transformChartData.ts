@@ -495,10 +495,10 @@ export function convertDailyAccountStatsToSeriesData(
         lowest = { timestamp, value: newUserAccounts }
       }
 
-      // Add data point for New Accounts with cumulative total
+      // Cumulative growth for Total charts; daily values for 24H charts
       seriesData[0].data.push({
         x: timestamp,
-        y: cumulativeTotal,
+        y: cumulative ? cumulativeTotal : newUserAccounts,
         accountChartData: {
           newUsers: newUserAccounts,
         },

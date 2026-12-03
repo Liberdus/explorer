@@ -82,9 +82,14 @@ export const BlockchainDataSection: React.FC = () => {
       route: '/charts/new-address',
     },
     {
-      title: 'Daily Accounts Chart',
+      title: 'Total Accounts Chart',
       chartSvgName: 'dailyActiveErc20Address',
       route: '/charts/account',
+    },
+    {
+      title: 'Daily New Accounts Chart',
+      chartSvgName: 'dailyActiveErc20Address',
+      route: '/charts/new-account',
     },
     {
       title: 'Daily Active Accounts Chart',

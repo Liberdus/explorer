@@ -256,7 +256,7 @@ export const OverviewSection: React.FC = () => {
       title: 'Accounts (24H)',
       value: newUserAccounts,
       ...formatPercentage(newUserAccountsChange),
-      route: '/charts/account',
+      route: '/charts/new-account',
     },
     {
       title: 'Daily Active Accounts (24H)',

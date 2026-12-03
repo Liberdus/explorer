@@ -13,7 +13,7 @@ const DailyAccountsPage: NextPage = () => {
           content="The Active Balance Address chart shows the daily number of unique accounts that hold some LIB coins"
         />
       </Head>
-      <DailyAccountChart />
+      <DailyAccountChart mode="total" />
     </>
   )
 }
