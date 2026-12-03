@@ -236,7 +236,7 @@ export const OverviewSection: React.FC = () => {
       title: 'SA Ratio',
       value: `${standbyNodes} :  ${activeNodes}`,
       ...formatPercentage(standbyNodesChange),
-      route: '/charts/activenodes',
+      route: '/charts/saratio',
     },
     {
       title: 'LIB Supply (24H)',

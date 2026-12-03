@@ -21,6 +21,7 @@ export interface DataPoint {
   distributedSupplyChartData?: DistributedSupplyChartData
   networkStakeChartData?: NetworkStakeChartData
   activeNodesChartData?: ActiveNodesChartData
+  saRatioChartData?: SARatioChartData
 }
 
 export interface NewAddressChartData {
@@ -77,6 +78,11 @@ export interface NetworkStakeChartData {
 
 export interface ActiveNodesChartData {
   standbyNodes: number
+}
+
+export interface SARatioChartData {
+  standbyNodes: number
+  activeNodes: number
 }
 
 export interface HighLightPoint {
@@ -893,6 +899,7 @@ export function convertDailyNetworkStatsToSeriesData(
     dailyNodeRewardRate?: boolean
     dailyRequiredStake?: boolean
     dailyActiveNodes?: boolean
+    dailySARatio?: boolean
   }
 ): {
   seriesData: SeriesData[]
@@ -904,7 +911,8 @@ export function convertDailyNetworkStatsToSeriesData(
     !queryType.dailyTxFeeSet &&
     !queryType.dailyNodeRewardRate &&
     !queryType.dailyRequiredStake &&
-    !queryType.dailyActiveNodes
+    !queryType.dailyActiveNodes &&
+    !queryType.dailySARatio
   ) {
     throw new Error('No query type selected for daily network stats')
   }
@@ -923,6 +931,8 @@ export function convertDailyNetworkStatsToSeriesData(
     seriesData[0].name = 'Required Stake (USD)'
   } else if (queryType.dailyActiveNodes) {
     seriesData[0].name = 'Active Nodes'
+  } else if (queryType.dailySARatio) {
+    seriesData[0].name = 'SA Ratio'
   }
 
   if (!dailyNetworkStats || dailyNetworkStats.length === 0) {
@@ -1110,6 +1120,43 @@ export function convertDailyNetworkStatsToSeriesData(
         y: activeNodes,
         activeNodesChartData: {
           standbyNodes,
+        },
+      })
+    } else if (queryType.dailySARatio) {
+      let timestamp: number
+      let activeNodes: number
+      let standbyNodes: number
+
+      if (networkResponseType === 'array') {
+        // Array format: [dateStartTime, stabilityFactorStr, transactionFeeUsdStr, stakeRequiredUsdStr, nodeRewardAmountUsdStr, nodePenaltyUsdStr, defaultTollUsdStr, minTollUsdStr, activeNodes, standbyNodes]
+        const networkStat = stat as number[]
+        timestamp = networkStat[0]
+        activeNodes = networkStat[8] || 0
+        standbyNodes = networkStat[9] || 0
+      } else {
+        const networkStat = stat as DailyNetworkStats
+        timestamp = networkStat.dateStartTime
+        activeNodes = networkStat.activeNodes || 0
+        standbyNodes = networkStat.standbyNodes || 0
+      }
+
+      const saRatio = activeNodes > 0 ? standbyNodes / activeNodes : 0
+
+      if (saRatio > highest.value) {
+        highest = { timestamp, value: saRatio }
+      }
+      if (saRatio < lowest.value && activeNodes > 0) {
+        lowest = { timestamp, value: saRatio }
+      }
+
+      current = saRatio
+
+      seriesData[0].data.push({
+        x: timestamp,
+        y: saRatio,
+        saRatioChartData: {
+          standbyNodes,
+          activeNodes,
         },
       })
     }
