@@ -526,6 +526,8 @@ export function convertDailyCoinStatsToSeriesData(
     dailyAvgTransactionFee?: boolean
     dailyDistributedSupply?: boolean
     dailyNetworkStake?: boolean
+    /** When true (default for dailySupplyGrowth), plot cumulative totals. When false, plot daily values. */
+    cumulative?: boolean
   }
 ): {
   seriesData: SeriesData[]
@@ -542,11 +544,12 @@ export function convertDailyCoinStatsToSeriesData(
   ) {
     throw new Error('No query type selected for daily coin stats')
   }
+  const cumulative = queryType.cumulative !== false
   const seriesData: SeriesData[] = [{ name: '', data: [], zIndex: 1, tooltip: '', visible: true }]
   if (queryType.dailyMarketCap) {
     seriesData[0].name = 'Market Cap (USD)'
   } else if (queryType.dailySupplyGrowth) {
-    seriesData[0].name = 'LIB Supply'
+    seriesData[0].name = cumulative ? 'LIB Supply' : 'Daily LIB Supply'
   } else if (queryType.dailyBurntSupply) {
     seriesData[0].name = 'Daily LIB Burnt'
   } else if (queryType.dailyTransactionFee) {
@@ -672,7 +675,7 @@ export function convertDailyCoinStatsToSeriesData(
 
       seriesData[0].data.push({
         x: timestamp,
-        y: cumulativeTotal,
+        y: cumulative ? cumulativeTotal : totalSupplyChange,
         supplyGrowthChartData: {
           mintedCoin,
           rewardAmountRealized,

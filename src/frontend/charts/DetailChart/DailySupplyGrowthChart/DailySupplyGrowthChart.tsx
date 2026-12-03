@@ -11,8 +11,15 @@ import {
 } from '../../../utils/transformChartData'
 import { breadcrumbsList } from '../../../types/routes'
 
-export const DailySupplyGrowthChart: React.FC = () => {
+export type SupplyGrowthChartMode = 'daily' | 'total'
+
+interface DailySupplyGrowthChartProps {
+  mode?: SupplyGrowthChartMode
+}
+
+export const DailySupplyGrowthChart: React.FC<DailySupplyGrowthChartProps> = ({ mode = 'total' }) => {
   const height = 600
+  const isCumulative = mode === 'total'
 
   const breadcrumbs = [breadcrumbsList.chart]
 
@@ -25,6 +32,7 @@ export const DailySupplyGrowthChart: React.FC = () => {
 
   const { seriesData } = convertDailyCoinStatsToSeriesData(dailyCoinStats, coinResponseType, {
     dailySupplyGrowth: true,
+    cumulative: isCumulative,
   })
 
   // Tooltip formatter for supply growth
@@ -35,7 +43,7 @@ export const DailySupplyGrowthChart: React.FC = () => {
   ): string => {
     const xDate = new Date(timestamp)
     const xDateString = Highcharts.dateFormat('%A, %B %e, %Y', xDate.getTime())
-    const totalSupply = point.y || 0
+    const value = point.y || 0
 
     const pointData = (point.point as DataPoint)?.supplyGrowthChartData as SupplyGrowthChartData
 
@@ -46,13 +54,14 @@ export const DailySupplyGrowthChart: React.FC = () => {
     const penaltyAmount = pointData?.penaltyAmount || 0
     const totalSupplyChange = pointData?.totalSupplyChange || 0
 
-    return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
+    if (isCumulative) {
+      return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
       <div style="font-weight: 600; margin-bottom: 6px; color: #333;">
         ${xDateString}
       </div>
       <div style="margin-bottom: 4px;">
         <span style="color: #666;">Total LIB Supply:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
-          totalSupply,
+          value,
           2
         )} LIB</span>
       </div>
@@ -95,22 +104,77 @@ export const DailySupplyGrowthChart: React.FC = () => {
         </div>
       </div>
     </div>`
+    }
+
+    return `<div style="font-family: Inter, sans-serif; font-size: 13px;">
+      <div style="font-weight: 600; margin-bottom: 6px; color: #333;">
+        ${xDateString}
+      </div>
+      <div style="margin-bottom: 4px;">
+        <span style="color: #666;">Daily LIB Supply Change:</span> <span style="font-weight: 600; color: #000;">${Highcharts.numberFormat(
+          value,
+          2
+        )} LIB</span>
+      </div>
+      <div style="border-top: 1px solid #eee; padding-top: 6px; margin-top: 6px;">
+        <div style="margin-bottom: 2px; color: #28a745;">
+          + <span style="color: #666;">Daily Minted LIB:</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            mintedCoin,
+            2
+          )} LIB</span>
+        </div>
+        <div style="margin-bottom: 2px; color: #28a745;">
+          + <span style="color: #666;">Daily Realized Rewards:</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            rewardAmountRealized,
+            2
+          )} LIB</span>
+        </div>
+        <div style="margin-bottom: 2px; color: #dc3545;">
+          - <span style="color: #666;">Daily Transaction Fees:</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            transactionFee,
+            2
+          )} LIB</span>
+        </div>
+        <div style="margin-bottom: 2px; color: #dc3545;">
+          - <span style="color: #666;">Daily Toll Tax Fees:</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            networkFee,
+            2
+          )} LIB</span>
+        </div>
+        <div style="margin-bottom: 2px; color: #dc3545;">
+          - <span style="color: #666;">Daily Penalty:</span> <span style="font-weight: 500; color: #000;">${Highcharts.numberFormat(
+            penaltyAmount,
+            2
+          )} LIB</span>
+        </div>
+      </div>
+    </div>`
   }
+
+  const pageTitle = isCumulative ? 'LIB Supply Growth Chart' : 'Daily LIB Supply Chart'
+  const chartTitle = isCumulative ? 'LIB Supply Growth Chart' : 'Daily LIB Supply Chart'
+  const chartSubTitle = isCumulative
+    ? 'Daily breakdown of newly minted LIB, node rewards, transaction fees and burnt fees'
+    : 'Daily net LIB supply change from minted LIB, node rewards, transaction fees and burnt fees'
+  const yAxisTitle = isCumulative ? 'LIB Supply' : 'Daily LIB Supply Change'
+  const aboutText = isCumulative
+    ? 'The LIB Supply Growth Chart shows a breakdown of daily newly created accounts minted LIB, node realized rewards, transaction fees and burnt fees to arrive at the total daily LIB supply.'
+    : 'The Daily LIB Supply Chart shows the net change in LIB supply each day from minted LIB, node realized rewards, transaction fees and burnt fees.'
 
   return (
     <div className={styles.DailySupplyGrowthChart}>
-      <ContentLayout title="LIB Supply Growth Chart" breadcrumbItems={breadcrumbs} showBackButton>
+      <ContentLayout title={pageTitle} breadcrumbItems={breadcrumbs} showBackButton>
         <div className={styles.chartContainer}>
           <div className={styles.chartWrapper}>
             {loading ? (
               <div className={styles.loading}>Loading...</div>
             ) : (
               <DailyStatsChart
-                title="LIB Supply Growth Chart"
-                subTitle="Daily breakdown of newly minted LIB, node rewards, transaction fees and burnt fees"
+                title={chartTitle}
+                subTitle={chartSubTitle}
                 height={height}
                 data={seriesData}
-                yAxisTitle="LIB Supply"
+                yAxisTitle={yAxisTitle}
                 tooltipFormatter={tooltipFormatter}
               />
             )}
@@ -120,10 +184,7 @@ export const DailySupplyGrowthChart: React.FC = () => {
               <h3>About</h3>
             </div>
             <div className={styles.infoPanelContent}>
-              <p>
-                The LIB Supply Growth Chart shows a breakdown of daily newly created accounts minted LIB, node
-                realized rewards, transaction fees and burnt fees to arrive at the total daily LIB supply.
-              </p>
+              <p>{aboutText}</p>
             </div>
           </div>
         </div>

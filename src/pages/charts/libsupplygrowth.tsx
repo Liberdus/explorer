@@ -13,7 +13,7 @@ const DailySupplyGrowthPage: NextPage = () => {
           content="View the breakdown of daily newly minted LIB, node rewards, transaction fees and burnt fees on the Liberdus Network"
         />
       </Head>
-      <DailySupplyGrowthChart />
+      <DailySupplyGrowthChart mode="total" />
     </>
   )
 }
