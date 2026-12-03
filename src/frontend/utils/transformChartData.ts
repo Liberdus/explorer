@@ -22,6 +22,7 @@ export interface DataPoint {
   networkStakeChartData?: NetworkStakeChartData
   activeNodesChartData?: ActiveNodesChartData
   saRatioChartData?: SARatioChartData
+  networkUtilizationChartData?: NetworkUtilizationChartData
 }
 
 export interface NewAddressChartData {
@@ -83,6 +84,44 @@ export interface ActiveNodesChartData {
 export interface SARatioChartData {
   standbyNodes: number
   activeNodes: number
+}
+
+export interface NetworkUtilizationChartData {
+  transactions24h: number
+  activeNodes: number
+  nodesPerShard: number
+  maxTx24h: number
+}
+
+/** Round nodes-per-shard from active nodes (e.g. 63 / 2 → 32). */
+export function calculateNodesPerShard(
+  activeNodes: number,
+  numberOfShards: number = config.numberOfShards
+): number {
+  if (activeNodes <= 0 || numberOfShards <= 0) return 0
+  return Math.round(activeNodes / numberOfShards)
+}
+
+/**
+ * Network utilization % = 100 * txs_24h / max_tx_24h, assuming 1 TPS per shard.
+ * max_tx_24h = 86400 * (active_nodes / nodes_per_shard)
+ * nodes_per_shard = round(active_nodes / numberOfShards)
+ */
+export function calculateNetworkUtilization(
+  transactions24h: number,
+  activeNodes: number,
+  numberOfShards: number = config.numberOfShards
+): { utilization: number; nodesPerShard: number; maxTx24h: number } {
+  const nodesPerShard = calculateNodesPerShard(activeNodes, numberOfShards)
+  if (nodesPerShard <= 0) {
+    return { utilization: 0, nodesPerShard: 0, maxTx24h: 0 }
+  }
+  const maxTx24h = 86400 * (activeNodes / nodesPerShard)
+  return {
+    utilization: (100 * transactions24h) / maxTx24h,
+    nodesPerShard,
+    maxTx24h,
+  }
 }
 
 export interface HighLightPoint {
@@ -1163,6 +1202,101 @@ export function convertDailyNetworkStatsToSeriesData(
         },
       })
     }
+  })
+
+  return { seriesData, highLight: { highest, lowest, current } }
+}
+
+export function convertDailyNetworkUtilizationToSeriesData(
+  dailyTransactionStats: DailyTransactionStats[] | number[][],
+  dailyNetworkStats: DailyNetworkStats[] | number[][],
+  transactionResponseType = 'array',
+  networkResponseType = 'array',
+  numberOfShards: number = config.numberOfShards
+): {
+  seriesData: SeriesData[]
+  highLight: HighLight
+} {
+  const seriesData: SeriesData[] = [
+    {
+      name: 'Network Utilization',
+      data: [],
+      zIndex: 1,
+      tooltip: 'Daily network utilization percentage',
+      visible: true,
+    },
+  ]
+
+  if (
+    !dailyTransactionStats ||
+    dailyTransactionStats.length === 0 ||
+    !dailyNetworkStats ||
+    dailyNetworkStats.length === 0 ||
+    numberOfShards <= 0
+  ) {
+    return { seriesData, highLight: { highest: null, lowest: null, current: null } }
+  }
+
+  const activeNodesByTimestamp = new Map<number, number>()
+  dailyNetworkStats.forEach((stat) => {
+    let timestamp: number
+    let activeNodes: number
+    if (networkResponseType === 'array') {
+      const networkStat = stat as number[]
+      timestamp = networkStat[0]
+      activeNodes = networkStat[8] || 0
+    } else {
+      const networkStat = stat as DailyNetworkStats
+      timestamp = networkStat.dateStartTime
+      activeNodes = networkStat.activeNodes || 0
+    }
+    activeNodesByTimestamp.set(timestamp, activeNodes)
+  })
+
+  let highest: HighLightPoint = { timestamp: 0, value: 0 }
+  let lowest: HighLightPoint = { timestamp: 0, value: Infinity }
+  let current = 0
+
+  dailyTransactionStats.forEach((stat) => {
+    let timestamp: number
+    let transactions24h: number
+
+    if (transactionResponseType === 'array') {
+      const transactionStat = stat as number[]
+      timestamp = transactionStat[0]
+      transactions24h = transactionStat[2] || 0 // totalUserTxs
+    } else {
+      const transactionStat = stat as DailyTransactionStats
+      timestamp = transactionStat.dateStartTime * 1000
+      transactions24h = transactionStat.totalUserTxs || 0
+    }
+
+    const activeNodes = activeNodesByTimestamp.get(timestamp) ?? 0
+    const { utilization, nodesPerShard, maxTx24h } = calculateNetworkUtilization(
+      transactions24h,
+      activeNodes,
+      numberOfShards
+    )
+
+    if (utilization > highest.value) {
+      highest = { timestamp, value: utilization }
+    }
+    if (utilization < lowest.value && transactions24h > 0) {
+      lowest = { timestamp, value: utilization }
+    }
+
+    current = utilization
+
+    seriesData[0].data.push({
+      x: timestamp,
+      y: utilization,
+      networkUtilizationChartData: {
+        transactions24h,
+        activeNodes,
+        nodesPerShard,
+        maxTx24h,
+      },
+    })
   })
 
   return { seriesData, highLight: { highest, lowest, current } }

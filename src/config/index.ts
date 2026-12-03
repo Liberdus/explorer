@@ -102,6 +102,7 @@ export interface Config {
   syncRetryAttempts: number // Number of retry attempts for failed requests (default: 3)
   dexScreenerAPI: string // Dex Screener API URL for Liberdus token
   dexScreenerLink: string // Dex Screener Link for Liberdus token
+  numberOfShards: number // Used for network utilization: nodes_per_shard = round(active_nodes / numberOfShards); max_tx_24h = 86400 * (active_nodes / nodes_per_shard), assuming 1 TPS per shard
 }
 
 let config: Config = {
@@ -199,6 +200,7 @@ let config: Config = {
   dexScreenerAPI:
     'https://api.dexscreener.com/latest/dex/search?q=0x693ed886545970F0a3ADf8C59af5cCdb6dDF0a76',
   dexScreenerLink: 'https://dexscreener.com/polygon/0x041e48a5b11c29fdbd92498eb05573c52728398c',
+  numberOfShards: 2,
 }
 
 let DISTRIBUTOR_URL = `http://${config.distributorInfo.ip}:${config.distributorInfo.port}`
