@@ -189,7 +189,6 @@ export const DailyStatsChart: React.FC<DailyStatsChartProps> = (props: DailyStat
       },
       opposite: false,
       zoomEnabled: true,
-      min: 0,
     },
     tooltip: {
       backgroundColor: '#ffffff',
